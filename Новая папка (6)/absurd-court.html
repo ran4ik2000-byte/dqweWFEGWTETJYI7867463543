@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>АБСУРДНЫЙ СУД</title>
+<style>
+  :root {
+    --bg-0: #0b0b0d; --bg-1: #141418; --bg-2: #1c1c22; --bg-3: #26262e;
+    --gold: #c9a14a; --gold-bright: #e8c874; --gold-dim: #7a6130;
+    --red: #8b1f2b; --red-bright: #c0392b;
+    --blue: #2c4a72; --blue-bright: #4a7fc1;
+    --text: #e8e6e0; --text-dim: #9a968c;
+    --paper: #ece5d3; --paper-ink: #2a2620; --line: #3a3a42;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; height: 100%; }
+  body {
+    font-family: 'Georgia', serif; background: var(--bg-0); color: var(--text);
+    overflow-x: hidden; min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse at top, rgba(201,161,74,0.06), transparent 60%),
+      radial-gradient(ellipse at bottom, rgba(44,74,114,0.08), transparent 60%);
+  }
+  button { font-family: inherit; cursor: pointer; border: none; }
+  input { font-family: inherit; }
+  .app { max-width: 720px; margin: 0 auto; padding: 16px; min-height: 100vh; display: flex; flex-direction: column; }
+  .hidden { display: none !important; }
+  .mono { font-family: 'Courier New', monospace; letter-spacing: 0.05em; }
+  .gold { color: var(--gold-bright); }
+  .dim { color: var(--text-dim); }
+  .stamp {
+    display: inline-block; border: 2px solid var(--red-bright); color: var(--red-bright);
+    padding: 2px 10px; font-family: 'Courier New', monospace; font-size: 11px;
+    letter-spacing: 0.2em; text-transform: uppercase; transform: rotate(-3deg); opacity: 0.85;
+  }
+  .stamp.gold-stamp { border-color: var(--gold); color: var(--gold-bright); }
+  .btn {
+    display: block; width: 100%; padding: 15px 20px; background: var(--bg-2);
+    color: var(--text); border: 1px solid var(--line); border-radius: 4px;
+    font-size: 15px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+    transition: all 0.18s;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-gold { background: linear-gradient(180deg, var(--gold-bright), var(--gold)); color: #1a1508; border-color: var(--gold); box-shadow: 0 4px 16px rgba(201,161,74,0.3); }
+  .btn-red { background: linear-gradient(180deg, var(--red-bright), var(--red)); color: #fff; border-color: var(--red); }
+  .btn-blue { background: linear-gradient(180deg, var(--blue-bright), var(--blue)); color: #fff; border-color: var(--blue); }
+  .btn-ghost { background: transparent; border-color: var(--line); color: var(--text-dim); }
+  .btn:disabled { opacity: 0.4; pointer-events: none; }
+  .btn + .btn { margin-top: 10px; }
+  .landing { text-align: center; padding: 40px 0; flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  .title-main {
+    font-size: clamp(38px, 11vw, 64px); line-height: 0.95; letter-spacing: 0.04em;
+    color: var(--gold-bright); text-shadow: 0 0 40px rgba(201,161,74,0.35), 0 4px 8px rgba(0,0,0,0.6);
+    margin: 0 0 6px; font-weight: 700;
+  }
+  .title-sub { font-family: 'Courier New', monospace; font-size: 11px; letter-spacing: 0.5em; color: var(--text-dim); margin-bottom: 30px; text-transform: uppercase; }
+  .crest { font-size: 64px; margin: 20px 0; filter: drop-shadow(0 0 20px rgba(201,161,74,0.4)); }
+  .landing-desc { color: var(--text-dim); font-size: 15px; line-height: 1.6; max-width: 420px; margin: 0 auto 30px; }
+  .landing-actions { max-width: 320px; margin: 0 auto; width: 100%; }
+  .field { margin-bottom: 16px; }
+  .field label { display: block; font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 8px; font-family: 'Courier New', monospace; }
+  .input {
+    width: 100%; padding: 14px 16px; background: var(--bg-1);
+    border: 1px solid var(--line); border-radius: 4px; color: var(--text);
+    font-size: 17px; outline: none; transition: border-color 0.15s;
+  }
+  .input:focus { border-color: var(--gold); }
+  .input-code { text-align: center; letter-spacing: 0.4em; font-size: 24px; font-family: 'Courier New', monospace; text-transform: uppercase; }
+  .panel { background: var(--bg-1); border: 1px solid var(--line); border-radius: 6px; padding: 16px; margin-bottom: 14px; }
+  .panel-title {
+    font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--gold); font-family: 'Courier New', monospace; margin-bottom: 10px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .panel-title::before { content: ''; width: 4px; height: 14px; background: var(--gold); }
+  .paper {
+    background: var(--paper); color: var(--paper-ink); border-radius: 3px;
+    padding: 16px 18px; position: relative;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.5), inset 0 0 40px rgba(120,100,60,0.08);
+    margin-bottom: 12px; animation: cardIn 0.35s ease both;
+  }
+  .paper::before {
+    content: ''; position: absolute; inset: 0;
+    background-image: repeating-linear-gradient(0deg, transparent, transparent 28px, rgba(120,100,60,0.06) 29px);
+    pointer-events: none; border-radius: 3px;
+  }
+  @keyframes cardIn { from { opacity: 0; transform: translateY(8px) rotate(-0.5deg); } to { opacity: 1; transform: translateY(0) rotate(0); } }
+  .paper-title { font-weight: 700; font-size: 16px; margin-bottom: 6px; color: #1a1508; position: relative; }
+  .paper-type { font-family: 'Courier New', monospace; font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: #6a5a3a; margin-bottom: 8px; position: relative; }
+  .paper-summary { font-size: 13px; line-height: 1.5; font-style: italic; color: #3a3428; margin-bottom: 10px; position: relative; }
+  .paper-body { font-size: 14px; line-height: 1.55; color: #2a2620; margin-bottom: 12px; position: relative; }
+  .paper-seal {
+    position: absolute; top: 12px; right: 12px; border: 2px solid var(--red); color: var(--red);
+    padding: 2px 8px; font-family: 'Courier New', monospace; font-size: 9px;
+    letter-spacing: 0.15em; transform: rotate(6deg); opacity: 0.7;
+  }
+  .paper-revealed { opacity: 0.6; filter: grayscale(0.4); }
+  .paper-revealed::after {
+    content: 'ПРЕДЪЯВЛЕНО'; position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%) rotate(-12deg);
+    font-family: 'Courier New', monospace; font-size: 20px; letter-spacing: 0.2em;
+    color: var(--red); border: 3px solid var(--red); padding: 4px 14px; opacity: 0.35; pointer-events: none;
+  }
+  .player-row {
+    display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+    background: var(--bg-2); border-radius: 4px; margin-bottom: 8px;
+    border-left: 3px solid transparent;
+  }
+  .player-row.you { border-left-color: var(--gold); background: var(--bg-3); }
+  .player-row.host { border-left-color: var(--gold-bright); }
+  .player-avatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold-dim), var(--gold));
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; color: #1a1508; font-size: 15px; flex-shrink: 0;
+  }
+  .player-name { flex: 1; font-weight: 600; font-size: 15px; }
+  .player-role { font-size: 11px; color: var(--gold); font-family: 'Courier New', monospace; letter-spacing: 0.1em; }
+  .game-header {
+    position: sticky; top: 0; z-index: 50; background: rgba(11,11,13,0.95);
+    backdrop-filter: blur(12px); margin: -16px -16px 16px; padding: 12px 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .gh-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .gh-nick { font-weight: 700; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .gh-stage { font-size: 11px; color: var(--gold); font-family: 'Courier New', monospace; letter-spacing: 0.1em; margin-top: 2px; }
+  .timer {
+    font-family: 'Courier New', monospace; font-size: 22px; font-weight: 700;
+    color: var(--gold-bright); padding: 4px 12px; background: var(--bg-2);
+    border-radius: 4px; border: 1px solid var(--gold-dim);
+    min-width: 84px; text-align: center; transition: color 0.3s, border-color 0.3s;
+  }
+  .timer.urgent { color: var(--red-bright); border-color: var(--red-bright); animation: pulse 1s infinite; }
+  @keyframes pulse { 50% { opacity: 0.5; } }
+  .role-badge {
+    display: inline-block; padding: 3px 10px; border-radius: 3px;
+    font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase;
+    font-family: 'Courier New', monospace; font-weight: 700; margin-top: 4px;
+  }
+  .role-judge { background: var(--gold); color: #1a1508; }
+  .role-prosecutor { background: var(--red); color: #fff; }
+  .role-defense { background: var(--blue); color: #fff; }
+  .role-defendant { background: #5a3a1a; color: var(--gold-bright); }
+  .role-witness, .role-expert { background: var(--bg-3); color: var(--text); border: 1px solid var(--line); }
+  .stage-bar { display: flex; gap: 3px; margin-top: 10px; }
+  .stage-dot { flex: 1; height: 3px; background: var(--line); border-radius: 2px; transition: background 0.3s; }
+  .stage-dot.done { background: var(--gold-dim); }
+  .stage-dot.active { background: var(--gold-bright); box-shadow: 0 0 8px var(--gold); }
+  .journal-entry {
+    padding: 10px 12px; background: var(--bg-2); border-radius: 4px;
+    margin-bottom: 8px; border-left: 2px solid var(--gold-dim); font-size: 13px;
+    animation: cardIn 0.3s ease both;
+  }
+  .journal-entry.entry-reveal { border-left-color: var(--gold-bright); }
+  .journal-entry.entry-objection { border-left-color: var(--red-bright); }
+  .journal-entry.entry-verdict { border-left-color: var(--gold-bright); background: var(--bg-3); }
+  .journal-meta { font-size: 10px; color: var(--text-dim); font-family: 'Courier New', monospace; letter-spacing: 0.1em; margin-bottom: 4px; text-transform: uppercase; }
+  #toasts { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 1000; width: calc(100% - 32px); max-width: 400px; pointer-events: none; }
+  .toast {
+    background: var(--bg-3); border: 1px solid var(--gold); color: var(--text);
+    padding: 12px 16px; border-radius: 4px; margin-bottom: 8px; font-size: 14px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.5); animation: toastIn 0.3s ease both;
+  }
+  @keyframes toastIn { from { opacity: 0; transform: translateY(-10px); } }
+  .toast.error { border-color: var(--red-bright); }
+  .toast.success { border-color: var(--gold-bright); }
+  .verdict-hero { text-align: center; padding: 30px 0; }
+  .verdict-stamp {
+    display: inline-block; padding: 16px 30px; border: 4px solid;
+    font-family: 'Courier New', monospace; font-size: clamp(22px, 7vw, 36px);
+    letter-spacing: 0.15em; font-weight: 700; transform: rotate(-4deg);
+    animation: stampIn 0.6s cubic-bezier(0.3, 1.4, 0.5, 1) both; margin-bottom: 20px;
+  }
+  .verdict-guilty { color: var(--red-bright); border-color: var(--red-bright); box-shadow: 0 0 40px rgba(192,57,43,0.3); }
+  .verdict-innocent { color: var(--gold-bright); border-color: var(--gold-bright); box-shadow: 0 0 40px rgba(201,161,74,0.3); }
+  @keyframes stampIn { 0% { opacity: 0; transform: rotate(-4deg) scale(2.5); } 100% { opacity: 1; transform: rotate(-4deg) scale(1); } }
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 500; background: rgba(0,0,0,0.8);
+    backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center;
+    padding: 20px; animation: fadeIn 0.2s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; } }
+  .modal {
+    background: var(--bg-1); border: 1px solid var(--gold-dim);
+    border-radius: 8px; padding: 24px; max-width: 480px; width: 100%;
+    max-height: 85vh; overflow-y: auto; animation: modalIn 0.3s ease;
+  }
+  @keyframes modalIn { from { opacity: 0; transform: scale(0.95); } }
+  .modal h2 { color: var(--gold-bright); margin-top: 0; font-size: 20px; letter-spacing: 0.05em; }
+  .code-display {
+    font-family: 'Courier New', monospace; font-size: clamp(34px, 12vw, 52px);
+    letter-spacing: 0.25em; text-align: center; color: var(--gold-bright);
+    padding: 20px; background: var(--bg-2); border-radius: 6px;
+    border: 1px dashed var(--gold-dim); margin: 16px 0;
+    text-shadow: 0 0 20px rgba(201,161,74,0.4);
+  }
+  .divider { height: 1px; background: var(--line); margin: 20px 0; }
+  .center { text-align: center; }
+  .row { display: flex; gap: 10px; }
+  .row > * { flex: 1; }
+  .tabs { display: flex; gap: 4px; margin-bottom: 14px; background: var(--bg-1); padding: 4px; border-radius: 6px; position: sticky; top: 88px; z-index: 40; }
+  .tab { flex: 1; padding: 10px 4px; text-align: center; font-size: 12px; border-radius: 4px; background: transparent; color: var(--text-dim); font-weight: 600; letter-spacing: 0.05em; }
+  .tab.active { background: var(--bg-3); color: var(--gold-bright); }
+  .objection-banner {
+    background: linear-gradient(90deg, var(--red), var(--bg-2));
+    padding: 12px 16px; border-radius: 4px; font-weight: 700;
+    letter-spacing: 0.1em; text-align: center; font-family: 'Courier New', monospace;
+    margin-bottom: 12px; animation: pulse 1.5s infinite;
+  }
+  .conn-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--red-bright); margin-right: 6px; }
+  .conn-dot.ok { background: #4caf50; }
+</style>
+</head>
+<body>
+<div id="toasts"></div>
+<div class="app" id="app">
+  <div class="landing">
+    <div class="crest">⚖️</div>
+    <h1 class="title-main">АБСУРДНЫЙ<br>СУД</h1>
+    <div class="title-sub">ЗАГРУЗКА…</div>
+  </div>
+</div>
+
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+// ============================================================
+// НАСТРОЙКИ — ЗАМЕНИТЕ НА СВОИ
+// ============================================================
+const SUPABASE_URL = 'https://deuqxobjeztfxlzsxqzg.supabase.co';
+const SUPABASE_ANON = 'sb_publishable_Ga-9MkZjQgB_h6lT4umSOg_OSAoNCiW';
+// ============================================================
+
+if (SUPABASE_URL.includes('ВСТАВЬТЕ')) {
+  document.getElementById('app').innerHTML = `
+    <div class="landing">
+      <div class="crest">⚙️</div>
+      <h1 class="title-main" style="font-size:32px">ТРЕБУЕТСЯ<br>НАСТРОЙКА</h1>
+      <p class="landing-desc" style="margin-top:20px">Откройте HTML-файл в редакторе и замените SUPABASE_URL и SUPABASE_ANON на ваши значения из Project Settings → API.</p>
+      <p class="landing-desc">Подробная инструкция — в сообщении.</p>
+    </div>`;
+  throw new Error('Configure Supabase');
+}
+
+const sb = createClient(SUPABASE_URL, SUPABASE_ANON);
+
+// ============================================================
+// CONSTANTS
+// ============================================================
+const STAGES = [
+  { name: 'ПОДГОТОВКА',          sec: 120, short: 'Этап 1. Подготовка' },
+  { name: 'ОТКРЫТИЕ СУДА',       sec: 60,  short: 'Этап 2. Открытие суда' },
+  { name: 'ВСТУПИТЕЛЬНЫЕ РЕЧИ',  sec: 240, short: 'Этап 3. Вступительные речи' },
+  { name: 'ДОПРОС ОБВИНЯЕМОГО',  sec: 240, short: 'Этап 4. Допрос обвиняемого' },
+  { name: 'СВИДЕТЕЛЬ И ЭКСПЕРТ', sec: 300, short: 'Этап 5. Свидетель и эксперт' },
+  { name: 'ПЕРЕКРЁСТНЫЙ ДОПРОС', sec: 240, short: 'Этап 6. Перекрёстный допрос' },
+  { name: 'ПОСЛЕДНИЕ СЛОВА',     sec: 180, short: 'Этап 7. Последние слова' },
+  { name: 'ВЕРДИКТ',             sec: 120, short: 'Этап 8. Вердикт' },
+];
+const ROLES = {
+  judge:      { label: 'СУДЬЯ',      cls: 'role-judge' },
+  prosecutor: { label: 'ПРОКУРОР',   cls: 'role-prosecutor' },
+  defense:    { label: 'АДВОКАТ',    cls: 'role-defense' },
+  defendant:  { label: 'ОБВИНЯЕМЫЙ', cls: 'role-defendant' },
+  witness:    { label: 'СВИДЕТЕЛЬ',  cls: 'role-witness' },
+  expert:     { label: 'ЭКСПЕРТ',    cls: 'role-expert' },
+};
+const CASE = {
+  title: 'ПРОПАЖА ОДНОГО МИЛЛИОНА',
+  publicDesc: 'Из банковского сейфа пропал один миллион рублей. Главный подозреваемый — уборщик Никита, находившийся возле сейфа в день происшествия.',
+  bio: `Никита, 34 года. Работает уборщиком в коммерческом банке «Столичный кредит» уже три года. В прошлом — студент техникума, затем несколько лет случайных подработок: грузчик, курьер, разнорабочий. В банк попал по знакомству — его тётя работала в отделе кадров. Женат, есть дочь семи лет. Живёт с семьёй в съёмной однокомнатной квартире на окраине. Совокупный доход семьи — около 55 000 рублей в месяц, из которых почти половина уходит на аренду и коммунальные услуги. Характер спокойный, замкнутый, неконфликтный. Коллеги отзываются о нём нейтрально: «тихий, работу делает, лишнего не спрашивает». С руководством близких отношений не поддерживает. В последние месяцы соседи замечали, что Никита выглядит уставшим и подавленным. По непроверенным данным, у него серьёзно болеет мать, проживающая в другом городе. Финансовое положение семьи в последнее время ухудшилось — по словам знакомых, он несколько раз интересовался возможностью занять деньги. В день происшествия Никита, согласно его собственным объяснениям, задержался на работе, чтобы убрать помещение возле сейфовой комнаты — это входило в его обычные обязанности.`,
+  defendantSecret: `ТЫ ДЕЙСТВИТЕЛЬНО ВЗЯЛ ДЕНЬГИ.
+
+Мать тяжело больна, ей требуется дорогостоящая операция. Кредит тебе не дают, времени почти не осталось. В тот вечер ты воспользовался своим доступом, открыл сейф и забрал миллион. Деньги спрятаны в старом подсобном помещении за зданием банка. Ты не потратил ни рубля.
+
+Ты понимаешь, что совершил кражу, но считаешь, что обстоятельства заставили тебя. Твоя задача — защищаться, врать, признавать отдельные факты, но не выдавать правду.`,
+};
+
+// ============================================================
+// STATE
+// ============================================================
+const state = {
+  sessionId: null,
+  room: null,
+  players: [],
+  myPlayer: null,
+  cards: [],
+  journal: [],
+  objections: [],
+  ui: { tab: 'main' },
+  subs: [],
+  timerInterval: null,
+};
+
+// ============================================================
+// UTIL
+// ============================================================
+function uid() { return crypto.randomUUID(); }
+function toast(msg, type = '') {
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.textContent = msg;
+  document.getElementById('toasts').appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.3s'; setTimeout(() => el.remove(), 300); }, 2600);
+}
+function escapeHtml(s) {
+  return String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+}
+function fmtTime(left) {
+  left = Math.max(0, left);
+  return `${String(Math.floor(left/60)).padStart(2,'0')}:${String(left%60).padStart(2,'0')}`;
+}
+function genCode() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let s = '';
+  for (let i = 0; i < 5; i++) s += chars[Math.floor(Math.random() * chars.length)];
+  return s;
+}
+function getSessionId() {
+  let s = localStorage.getItem('ac_session');
+  if (!s) { s = uid(); localStorage.setItem('ac_session', s); }
+  return s;
+}
+
+// ============================================================
+// DB HELPERS
+// ============================================================
+async function createRoom(nickname) {
+  let code, ok = false, attempts = 0;
+  while (!ok && attempts < 5) {
+    code = genCode(); attempts++;
+    const { error } = await sb.from('rooms').insert({ code, host_id: state.sessionId, status: 'lobby' });
+    if (!error) ok = true;
+  }
+  if (!ok) throw new Error('Не удалось создать комнату');
+
+  const { data: player, error: pErr } = await sb.from('players').insert({
+    room_id: (await sb.from('rooms').select('id').eq('code', code).single()).data.id,
+    auth_uid: state.sessionId,
+    nickname, is_host: true, connected: true,
+  }).select().single();
+  if (pErr) throw pErr;
+
+  const { data: room } = await sb.from('rooms').select('*').eq('code', code).single();
+  await sb.from('rooms').update({ host_id: player.id }).eq('id', room.id);
+
+  localStorage.setItem('ac_code', code);
+  localStorage.setItem('ac_player_id', player.id);
+  return { code, playerId: player.id };
+}
+
+async function joinRoom(code, nickname) {
+  const { data: room, error } = await sb.from('rooms').select('*').eq('code', code).maybeSingle();
+  if (error || !room) throw new Error('Комната не найдена');
+  if (room.status !== 'lobby') throw new Error('Игра уже началась');
+
+  const { data: existing } = await sb.from('players').select('*').eq('room_id', room.id).eq('auth_uid', state.sessionId).maybeSingle();
+  if (existing) {
+    await sb.from('players').update({ nickname, connected: true }).eq('id', existing.id);
+    localStorage.setItem('ac_code', code);
+    localStorage.setItem('ac_player_id', existing.id);
+    return { code, playerId: existing.id };
+  }
+
+  const { count } = await sb.from('players').select('*', { count: 'exact', head: true }).eq('room_id', room.id);
+  if (count >= 6) throw new Error('Комната переполнена');
+
+  const { data: player, error: pErr } = await sb.from('players').insert({
+    room_id: room.id, auth_uid: state.sessionId, nickname, is_host: false, connected: true,
+  }).select().single();
+  if (pErr) throw pErr;
+
+  localStorage.setItem('ac_code', code);
+  localStorage.setItem('ac_player_id', player.id);
+  return { code, playerId: player.id };
+}
+
+async function loadRoom(code) {
+  const { data: room } = await sb.from('rooms').select('*').eq('code', code).maybeSingle();
+  if (!room) return null;
+  const { data: players } = await sb.from('players').select('*').eq('room_id', room.id).order('created_at');
+  const me = players.find(p => p.auth_uid === state.sessionId);
+  if (!me) return null;
+  const { data: cards } = await sb.from('cards').select('*').eq('room_id', room.id);
+  const { data: journal } = await sb.from('journal').select('*').eq('room_id', room.id).order('created_at', { ascending: false }).limit(100);
+  const { data: objections } = await sb.from('objections').select('*').eq('room_id', room.id).eq('status', 'pending');
+  return { room, players, me, cards: cards || [], journal: journal || [], objections: objections || [] };
+}
+
+// ============================================================
+// REALTIME
+// ============================================================
+function subscribeRealtime() {
+  state.subs.forEach(s => sb.removeChannel(s));
+  state.subs = [];
+  if (!state.room) return;
+  const ch = sb.channel('room_' + state.room.id)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'rooms', filter: `id=eq.${state.room.id}` }, () => reloadState())
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'players', filter: `room_id=eq.${state.room.id}` }, () => reloadState())
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'cards', filter: `room_id=eq.${state.room.id}` }, () => reloadState())
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'journal', filter: `room_id=eq.${state.room.id}` }, () => reloadState())
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'objections', filter: `room_id=eq.${state.room.id}` }, () => reloadState())
+    .subscribe();
+  state.subs.push(ch);
+}
+
+async function reloadState() {
+  if (!state.room) return;
+  const data = await loadRoom(state.room.code);
+  if (!data) return;
+  state.room = data.room;
+  state.players = data.players;
+  state.myPlayer = data.me;
+  state.cards = data.cards;
+  state.journal = data.journal;
+  state.objections = data.objections;
+  render();
+}
+
+// ============================================================
+// ACTIONS
+// ============================================================
+async function startGame() {
+  if (!state.room || state.myPlayer.id !== state.room.host_id) return;
+  try {
+    const { error: e1 } = await sb.rpc('assign_roles', { p_room_code: state.room.code });
+    if (e1) throw e1;
+    const { error: e2 } = await sb.rpc('deal_cards', { p_room_code: state.room.code });
+    if (e2) throw e2;
+    await reloadState();
+  } catch (e) { toast('Ошибка: ' + e.message, 'error'); }
+}
+
+async function nextStage() {
+  if (!state.room) return;
+  const next = state.room.stage + 1;
+  if (next >= STAGES.length) return;
+  await sb.from('rooms').update({
+    stage: next, stage_started_at: new Date().toISOString(),
+    stage_duration: STAGES[next].sec, paused: false
+  }).eq('id', state.room.id);
+  await sb.from('journal').insert({
+    room_id: state.room.id, kind: 'stage',
+    text: `Переход к этапу: ${STAGES[next].short}`
+  });
+  await reloadState();
+}
+
+async function togglePause() {
+  if (!state.room) return;
+  const paused = !state.room.paused;
+  const update = { paused };
+  if (!paused) update.stage_started_at = new Date().toISOString();
+  await sb.from('rooms').update(update).eq('id', state.room.id);
+  await reloadState();
+}
+
+async function revealCard(card) {
+  if (!card || card.owner_player_id !== state.myPlayer.id) return;
+  await sb.from('cards').update({ revealed: true }).eq('id', card.id);
+  await sb.from('journal').insert({
+    room_id: state.room.id, actor_id: state.myPlayer.id, actor_name: state.myPlayer.nickname,
+    kind: 'reveal', text: `${state.myPlayer.nickname} предъявляет: «${card.title}» — ${card.summary}`,
+    payload: { cardId: card.id }
+  });
+  await reloadState();
+  toast('Карточка предъявлена', 'success');
+}
+
+async function askFloor() {
+  if (!state.room) return;
+  await sb.from('journal').insert({
+    room_id: state.room.id, actor_id: state.myPlayer.id, actor_name: state.myPlayer.nickname,
+    kind: 'speech', text: `${state.myPlayer.nickname} просит слово.`
+  });
+  toast('Запрос слова отправлен', 'success');
+}
+
+async function makeObjection() {
+  if (!state.room) return;
+  await sb.from('objections').insert({
+    room_id: state.room.id, player_id: state.myPlayer.id, nickname: state.myPlayer.nickname
+  });
+  await sb.from('journal').insert({
+    room_id: state.room.id, actor_id: state.myPlayer.id, actor_name: state.myPlayer.nickname,
+    kind: 'objection', text: `${state.myPlayer.nickname}: ВОЗРАЖАЮ!`
+  });
+  await reloadState();
+}
+
+async function resolveObjection(obj, status) {
+  if (state.myPlayer.role !== 'judge') return;
+  await sb.from('objections').update({ status }).eq('id', obj.id);
+  await sb.from('journal').insert({
+    room_id: state.room.id, actor_id: state.myPlayer.id, actor_name: state.myPlayer.nickname,
+    kind: 'objection', text: `Судья ${status === 'accepted' ? 'принимает' : 'отклоняет'} возражение ${obj.nickname}.`
+  });
+  await reloadState();
+}
+
+async function renderVerdict(decision) {
+  if (state.myPlayer.role !== 'judge') return;
+  await sb.from('rooms').update({ verdict: decision, status: 'finished' }).eq('id', state.room.id);
+  await sb.from('journal').insert({
+    room_id: state.room.id, actor_id: state.myPlayer.id, actor_name: state.myPlayer.nickname,
+    kind: 'verdict', text: `СУДЬЯ ВЫНОСИТ ВЕРДИКТ: ${decision === 'guilty' ? 'ВИНОВЕН' : 'НЕВИНОВЕН'}`
+  });
+  await reloadState();
+}
+
+async function leaveRoom() {
+  if (state.myPlayer) await sb.from('players').update({ connected: false }).eq('id', state.myPlayer.id);
+  localStorage.removeItem('ac_code');
+  localStorage.removeItem('ac_player_id');
+  state.room = null; state.myPlayer = null;
+  state.subs.forEach(s => sb.removeChannel(s));
+  state.subs = [];
+  render();
+}
+
+// ============================================================
+// RENDER
+// ============================================================
+function render() {
+  const app = document.getElementById('app');
+  if (!state.room) {
+    app.innerHTML = renderLanding();
+    bindLanding();
+    return;
+  }
+  if (state.room.status === 'lobby') {
+    app.innerHTML = renderLobby();
+    bindLobby();
+  } else if (state.room.status === 'finished') {
+    app.innerHTML = renderFinal();
+  } else {
+    app.innerHTML = renderGame();
+    bindGame();
+    tickTimer();
+  }
+}
+
+function renderLanding() {
+  return `
+    <div class="landing">
+      <div class="crest">⚖️</div>
+      <h1 class="title-main">АБСУРДНЫЙ<br>СУД</h1>
+      <div class="title-sub">КРИМИНАЛЬНАЯ ИГРА</div>
+      <p class="landing-desc">Одно дело. Шесть ролей. Один миллион. Соберите друзей и проведите настоящее судебное заседание — каждый со своего телефона.</p>
+      <div class="landing-actions">
+        <button class="btn btn-gold" id="btn-create">СОЗДАТЬ СУД</button>
+        <button class="btn btn-ghost" id="btn-join">ПРИСОЕДИНИТЬСЯ</button>
+        <button class="btn btn-ghost" id="btn-rules">ПРАВИЛА</button>
+      </div>
+    </div>`;
+}
+function bindLanding() {
+  document.getElementById('btn-create').onclick = () => openModal('create');
+  document.getElementById('btn-join').onclick = () => openModal('join');
+  document.getElementById('btn-rules').onclick = () => openModal('rules');
+}
+
+function renderLobby() {
+  const canStart = state.players.length >= 4 && state.players.length <= 6;
+  const isHost = state.myPlayer.is_host;
+  return `
+    <div style="padding-top:20px">
+      <div class="center" style="margin-bottom:20px">
+        <div class="stamp gold-stamp">КОМНАТА СОЗДАНА</div>
+        <h2 class="gold" style="font-size:22px;letter-spacing:0.1em;margin:16px 0 4px">КОД ДЛЯ ВХОДА</h2>
+      </div>
+      <div class="code-display">${state.room.code}</div>
+      <div class="center dim" style="font-size:12px;letter-spacing:0.15em;margin-bottom:24px">СООБЩИТЕ ЭТОТ КОД ДРУЗЬЯМ</div>
+
+      <div class="panel">
+        <div class="panel-title">Игроки (${state.players.length}/6)</div>
+        ${state.players.map(p => `
+          <div class="player-row ${p.id === state.myPlayer.id ? 'you' : ''} ${p.is_host ? 'host' : ''}">
+            <div class="player-avatar">${(p.nickname[0] || '?').toUpperCase()}</div>
+            <div class="player-name">${escapeHtml(p.nickname)} ${p.is_host ? '★' : ''}</div>
+            ${p.id === state.myPlayer.id ? '<div class="player-role">ВЫ</div>' : ''}
+          </div>
+        `).join('')}
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Дело</div>
+        <div style="font-weight:700;font-size:16px;margin-bottom:6px">${CASE.title}</div>
+        <div class="dim" style="font-size:13px;line-height:1.6">${CASE.publicDesc}</div>
+      </div>
+
+      ${isHost ? `
+        <button class="btn btn-gold" id="btn-start" ${canStart ? '' : 'disabled'}>
+          ${canStart ? 'НАЧАТЬ СУД' : `НУЖНО ОТ 4 ДО 6 ИГРОКОВ (${state.players.length})`}
+        </button>
+      ` : `<div class="center dim" style="padding:12px;font-size:13px">Ожидаем, пока хост начнёт суд…</div>`}
+
+      <button class="btn btn-ghost" id="btn-leave">ВЫЙТИ</button>
+    </div>`;
+}
+function bindLobby() {
+  const s = document.getElementById('btn-start');
+  if (s) s.onclick = () => startGame();
+  document.getElementById('btn-leave').onclick = () => { if (confirm('Выйти?')) leaveRoom(); };
+}
+
+function renderGame() {
+  const role = state.myPlayer.role;
+  const roleMeta = ROLES[role] || { label: '—', cls: '' };
+  const stage = STAGES[state.room.stage] || STAGES[0];
+  const myCards = state.cards.filter(c => c.owner_player_id === state.myPlayer.id);
+
+  return `
+    <div class="game-header">
+      <div class="gh-top">
+        <div style="min-width:0;flex:1">
+          <div class="gh-nick"><span class="conn-dot ok"></span>${escapeHtml(state.myPlayer.nickname)}</div>
+          <span class="role-badge ${roleMeta.cls}">${roleMeta.label}</span>
+        </div>
+        <div class="timer" id="timer">${calcTime()}</div>
+      </div>
+      <div class="gh-stage">${stage.short} · ${CASE.title}</div>
+      <div class="stage-bar">
+        ${STAGES.map((s, i) => `<div class="stage-dot ${i < state.room.stage ? 'done' : ''} ${i === state.room.stage ? 'active' : ''}"></div>`).join('')}
+      </div>
+    </div>
+
+    ${state.room.paused ? `<div class="objection-banner" style="background:var(--bg-3);color:var(--gold)">⏸ ЗАСЕДАНИЕ ПРИОСТАНОВЛЕНО</div>` : ''}
+
+    ${role === 'judge' && state.objections.length ? `
+      <div class="panel" style="border-color:var(--red-bright)">
+        <div class="panel-title" style="color:var(--red-bright)">ВОЗРАЖЕНИЯ</div>
+        ${state.objections.map(o => `
+          <div style="margin-bottom:10px">
+            <div style="font-weight:600;margin-bottom:6px">${escapeHtml(o.nickname)}: «ВОЗРАЖАЮ!»</div>
+            <div class="row">
+              <button class="btn btn-blue" onclick="window._resolveObj('${o.id}','accepted')" style="font-size:12px;padding:10px">ПРИНЯТЬ</button>
+              <button class="btn btn-red" onclick="window._resolveObj('${o.id}','rejected')" style="font-size:12px;padding:10px">ОТКЛОНИТЬ</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    ` : ''}
+
+    <div class="tabs">
+      <button class="tab ${state.ui.tab === 'main' ? 'active' : ''}" onclick="window._tab('main')">РОЛЬ</button>
+      <button class="tab ${state.ui.tab === 'cards' ? 'active' : ''}" onclick="window._tab('cards')">КАРТОЧКИ</button>
+      <button class="tab ${state.ui.tab === 'journal' ? 'active' : ''}" onclick="window._tab('journal')">ЖУРНАЛ</button>
+      ${role === 'judge' ? `<button class="tab ${state.ui.tab === 'control' ? 'active' : ''}" onclick="window._tab('control')">УПРАВЛЕНИЕ</button>` : ''}
+    </div>
+
+    ${state.ui.tab === 'main' ? renderMainTab(role, myCards) : ''}
+    ${state.ui.tab === 'cards' ? renderCardsTab(myCards) : ''}
+    ${state.ui.tab === 'journal' ? renderJournalTab() : ''}
+    ${state.ui.tab === 'control' && role === 'judge' ? renderControlTab() : ''}
+
+    <div class="divider"></div>
+    <div class="row">
+      <button class="btn btn-ghost" onclick="window._askFloor()" style="font-size:12px;padding:12px">ПОПРОСИТЬ СЛОВО</button>
+      <button class="btn btn-red" onclick="window._object()" style="font-size:12px;padding:12px">ВОЗРАЖАЮ!</button>
+    </div>
+  `;
+}
+function calcTime() {
+  if (!state.room.stage_started_at || state.room.paused) return '--:--';
+  const total = state.room.stage_duration || 0;
+  const elapsed = Math.floor((Date.now() - new Date(state.room.stage_started_at).getTime()) / 1000);
+  return fmtTime(total - elapsed);
+}
+function tickTimer() {
+  clearInterval(state.timerInterval);
+  state.timerInterval = setInterval(() => {
+    const el = document.getElementById('timer');
+    if (!el) return;
+    const t = calcTime();
+    el.textContent = t;
+    const left = parseInt(t.split(':')[0]) * 60 + parseInt(t.split(':')[1] || 0);
+    el.classList.toggle('urgent', left <= 30 && left > 0);
+  }, 500);
+}
+function renderMainTab(role, myCards) {
+  if (role === 'judge') {
+    return `
+      <div class="panel">
+        <div class="panel-title">Задача судьи</div>
+        <div style="font-size:14px;line-height:1.6">Ведите заседание, принимайте/отклоняйте возражения. В конце вынесите вердикт.</div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">Порядок выступлений</div>
+        <ol style="margin:0;padding-left:20px;font-size:14px;line-height:1.8">
+          <li>Прокурор — обвинение</li>
+          <li>Адвокат — защита</li>
+          <li>Обвиняемый — краткий ответ</li>
+          <li>Допрос обвиняемого</li>
+          <li>Свидетель и эксперт</li>
+          <li>Перекрёстный допрос</li>
+          <li>Последние слова</li>
+        </ol>
+      </div>
+      <div class="panel">
+        <div class="panel-title">Публичное досье обвиняемого</div>
+        <div style="font-size:14px;line-height:1.65;white-space:pre-line">${CASE.bio}</div>
+      </div>`;
+  }
+  if (role === 'defendant') {
+    return `
+      <div class="panel" style="border-color:var(--gold-dim)">
+        <div class="panel-title">СЕКРЕТНО — только для вас</div>
+        <div class="paper">
+          <div class="paper-seal">СЕКРЕТНО</div>
+          <div class="paper-title">Что произошло на самом деле</div>
+          <div class="paper-body" style="white-space:pre-line">${CASE.defendantSecret}</div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">Публичное досье</div>
+        <div style="font-size:13px;line-height:1.6;white-space:pre-line;color:var(--text-dim)">${CASE.bio}</div>
+      </div>`;
+  }
+  return `
+    <div class="panel">
+      <div class="panel-title">Ваша задача</div>
+      <div style="font-size:14px;line-height:1.6">${roleTask(role)}</div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">Публичное досье обвиняемого</div>
+      <div style="font-size:13px;line-height:1.6;white-space:pre-line;color:var(--text-dim)">${CASE.bio}</div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">Ваши карточки</div>
+      <div style="font-size:13px;color:var(--text-dim);line-height:1.5">Откройте вкладку «КАРТОЧКИ», чтобы ознакомиться и предъявить улики. Не предъявлено: ${myCards.filter(c=>!c.revealed).length} / ${myCards.length}.</div>
+    </div>`;
+}
+function roleTask(role) {
+  return {
+    prosecutor: 'Убедите судью, что Никита виновен. Используйте свои 5 карточек, задавайте вопросы.',
+    defense: 'Защитите Никиту. Найдите слабые места в обвинении, объясните возможные причины.',
+    witness: 'Расскажите, что вы видели и слышали. Отвечайте на вопросы сторон.',
+    expert: 'Предъявите технические заключения и объясните их значение.',
+  }[role] || '';
+}
+function renderCardsTab(myCards) {
+  if (!myCards.length) return `<div class="panel center dim" style="padding:30px">У вашей роли нет секретных карточек.</div>`;
+  return `<div>
+    <div class="dim" style="font-size:12px;margin-bottom:12px">Нажмите на карточку, чтобы открыть её и предъявить.</div>
+    ${myCards.map(c => `
+      <div class="paper ${c.revealed ? 'paper-revealed' : ''}" onclick="window._openCard('${c.id}')" style="cursor:pointer">
+        <div class="paper-seal">${c.revealed ? 'ПУБЛИЧНО' : 'СЕКРЕТНО'}</div>
+        <div class="paper-type">${escapeHtml(c.type)}</div>
+        <div class="paper-title">${escapeHtml(c.title)}</div>
+        <div class="paper-summary">${escapeHtml(c.summary)}</div>
+      </div>
+    `).join('')}
+  </div>`;
+}
+function renderJournalTab() {
+  if (!state.journal.length) return `<div class="panel center dim" style="padding:30px">Журнал пуст.</div>`;
+  return state.journal.map(e => `
+    <div class="journal-entry entry-${e.kind}">
+      <div class="journal-meta">${journalLabel(e.kind)} · ${new Date(e.created_at).toLocaleTimeString('ru-RU', {hour:'2-digit',minute:'2-digit'})}</div>
+      <div>${escapeHtml(e.text)}</div>
+    </div>
+  `).join('');
+}
+function journalLabel(kind) {
+  return { reveal:'УЛИКА', speech:'СЛОВО', objection:'ВОЗРАЖЕНИЕ', verdict:'ВЕРДИКТ', stage:'ЭТАП' }[kind] || kind;
+}
+function renderControlTab() {
+  const isLast = state.room.stage >= STAGES.length - 1;
+  return `
+    <div class="panel">
+      <div class="panel-title">Управление</div>
+      <div style="font-size:13px;line-height:1.6;color:var(--text-dim);margin-bottom:14px">Текущий этап: <b class="gold">${STAGES[state.room.stage].short}</b></div>
+      <button class="btn btn-gold" onclick="window._nextStage()" ${isLast ? 'disabled' : ''}>СЛЕДУЮЩИЙ ЭТАП →</button>
+      <button class="btn btn-ghost" onclick="window._pause()">${state.room.paused ? '▶ ВОЗОБНОВИТЬ' : '⏸ ПРИОСТАНОВИТЬ'}</button>
+    </div>
+    <div class="panel" style="border-color:var(--gold-dim)">
+      <div class="panel-title">Вердикт</div>
+      <button class="btn btn-red" onclick="if(confirm('ВИНОВЕН?')) window._verdict('guilty')">ВИНОВЕН</button>
+      <button class="btn btn-gold" onclick="if(confirm('НЕВИНОВЕН?')) window._verdict('not_guilty')">НЕВИНОВЕН</button>
+    </div>
+    <div class="panel">
+      <div class="panel-title">Все игроки</div>
+      ${state.players.map(p => `
+        <div class="player-row ${p.id === state.myPlayer.id ? 'you' : ''}">
+          <div class="player-avatar">${(p.nickname[0]||'?').toUpperCase()}</div>
+          <div class="player-name">${escapeHtml(p.nickname)}</div>
+          <div class="player-role">${p.role ? ROLES[p.role].label : '—'}</div>
+        </div>
+      `).join('')}
+    </div>`;
+}
+function bindGame() {}
+
+function renderFinal() {
+  const guilty = state.room.verdict === 'guilty';
+  const defendant = state.players.find(p => p.role === 'defendant');
+  const defendantName = defendant ? defendant.nickname : 'Никита';
+  const correct = guilty; // Никита действительно виновен
+  return `
+    <div class="verdict-hero">
+      <div style="font-size:48px;margin-bottom:10px">🔨</div>
+      <div class="verdict-stamp ${guilty ? 'verdict-guilty' : 'verdict-innocent'}">${guilty ? 'ВИНОВЕН' : 'НЕВИНОВЕН'}</div>
+      <div class="dim" style="font-size:12px;letter-spacing:0.2em">ВЕРДИКТ СУДЬИ</div>
+    </div>
+
+    <div class="panel" style="border-color:${correct ? 'var(--gold-dim)' : 'var(--red-bright)'}">
+      <div class="panel-title">${correct ? '✓ Вердикт верный' : '✗ Судья ошибся'}</div>
+      <div style="font-size:14px;line-height:1.6">${correct ? `${defendantName} действительно совершил кражу.` : `На самом деле ${defendantName} действительно забрал деньги, хотя и не ради обогащения.`}</div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Настоящая история</div>
+      <div class="paper">
+        <div class="paper-seal">РАСКРЫТО</div>
+        <div class="paper-title">Что произошло на самом деле</div>
+        <div class="paper-body" style="white-space:pre-line">${CASE.defendantSecret}</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Все предъявленные улики (${state.cards.filter(c=>c.revealed).length})</div>
+      ${state.cards.filter(c => c.revealed).length === 0
+        ? `<div class="dim" style="font-size:13px">Ни одна карточка не предъявлена.</div>`
+        : state.cards.filter(c => c.revealed).map(c => {
+          const owner = state.players.find(p => p.id === c.owner_player_id);
+          const truthful = c.slug !== 'w1';
+          return `
+            <div class="paper" style="margin-bottom:10px">
+              <div class="paper-type">${escapeHtml(c.type)} · ${owner ? escapeHtml(owner.nickname) : '—'}</div>
+              <div class="paper-title" style="font-size:14px">${escapeHtml(c.title)}</div>
+              <div class="paper-body" style="font-size:13px">${escapeHtml(c.summary)}</div>
+              <div style="font-size:11px;font-family:'Courier New',monospace;letter-spacing:0.1em;color:${truthful ? '#2a6a2a' : '#8b4a1a'}">${truthful ? '✓ ПРАВДИВАЯ ИНФОРМАЦИЯ' : '⚠ НЕПОЛНАЯ'}</div>
+            </div>`;
+        }).join('')}
+    </div>
+
+    <button class="btn btn-gold" onclick="localStorage.clear();location.reload()">НОВАЯ ИГРА</button>
+  `;
+}
+
+// ============================================================
+// MODALS
+// ============================================================
+function openModal(kind, extra = {}) {
+  const bd = document.createElement('div');
+  bd.className = 'modal-backdrop';
+  bd.onclick = (e) => { if (e.target === bd) bd.remove(); };
+  let html = '';
+  if (kind === 'create') html = `
+    <div class="modal">
+      <h2>Создать суд</h2>
+      <div class="field"><label>Ваш ник</label><input class="input" id="m-nick" maxlength="20" placeholder="Например, Nikita" autofocus></div>
+      <button class="btn btn-gold" id="m-go">СОЗДАТЬ</button>
+      <button class="btn btn-ghost" onclick="this.closest('.modal-backdrop').remove()">ОТМЕНА</button>
+    </div>`;
+  else if (kind === 'join') html = `
+    <div class="modal">
+      <h2>Присоединиться</h2>
+      <div class="field"><label>Код комнаты</label><input class="input input-code" id="m-code" maxlength="5" placeholder="XXXXX" autofocus></div>
+      <div class="field"><label>Ваш ник</label><input class="input" id="m-nick" maxlength="20" placeholder="Anna"></div>
+      <button class="btn btn-gold" id="m-go">ВОЙТИ</button>
+      <button class="btn btn-ghost" onclick="this.closest('.modal-backdrop').remove()">ОТМЕНА</button>
+    </div>`;
+  else if (kind === 'rules') html = `
+    <div class="modal">
+      <h2>Правила</h2>
+      <p style="font-size:14px;line-height:1.6">
+      <b>4–6 игроков.</b> Все в одной комнате, общаются вживую.<br><br>
+      <b>Роли</b> распределяются случайно: судья, обвиняемый, прокурор, адвокат (+ свидетель при 5, + эксперт при 6).<br><br>
+      <b>Карточки.</b> Прокурор, адвокат, свидетель, эксперт получают по 5 секретных карточек. Их видит только владелец. Кнопка «ПРЕДЪЯВИТЬ» делает карточку публичной.<br><br>
+      <b>Судья</b> ведёт заседание, принимает возражения, выносит вердикт в конце.<br><br>
+      <b>Этапы:</b> подготовка → открытие → речи → допрос → свидетели → перекрёстный → последние слова → вердикт.
+      </p>
+      <button class="btn btn-ghost" onclick="this.closest('.modal-backdrop').remove()">ЗАКРЫТЬ</button>
+    </div>`;
+  else if (kind === 'card') {
+    const c = extra.card;
+    html = `
+      <div class="modal">
+        <div class="mono" style="color:var(--gold);font-size:11px">${escapeHtml(c.type)}</div>
+        <h2>${escapeHtml(c.title)}</h2>
+        <p class="dim" style="font-style:italic">${escapeHtml(c.summary)}</p>
+        <div class="divider"></div>
+        <p style="line-height:1.6;font-size:14px">${escapeHtml(c.body)}</p>
+        <div class="divider"></div>
+        ${c.revealed
+          ? `<div class="center dim" style="font-size:12px;letter-spacing:0.1em">УЖЕ ПРЕДЪЯВЛЕНО</div>`
+          : `<button class="btn btn-gold" id="m-reveal">ПРЕДЪЯВИТЬ КАРТОЧКУ</button>`}
+        <button class="btn btn-ghost" onclick="this.closest('.modal-backdrop').remove()">ЗАКРЫТЬ</button>
+      </div>`;
+  }
+  bd.innerHTML = html;
+  document.body.appendChild(bd);
+
+  if (kind === 'create') {
+    bd.querySelector('#m-go').onclick = async () => {
+      const nick = bd.querySelector('#m-nick').value.trim();
+      if (!nick) return toast('Введите ник', 'error');
+      try {
+        await createRoom(nick);
+        bd.remove();
+        await bootFromStorage();
+      } catch (e) { toast(e.message, 'error'); }
+    };
+  }
+  if (kind === 'join') {
+    bd.querySelector('#m-go').onclick = async () => {
+      const code = bd.querySelector('#m-code').value.trim().toUpperCase();
+      const nick = bd.querySelector('#m-nick').value.trim();
+      if (code.length !== 5) return toast('Код — 5 символов', 'error');
+      if (!nick) return toast('Введите ник', 'error');
+      try {
+        await joinRoom(code, nick);
+        bd.remove();
+        await bootFromStorage();
+      } catch (e) { toast(e.message, 'error'); }
+    };
+  }
+  if (kind === 'card') {
+    const btn = bd.querySelector('#m-reveal');
+    if (btn) btn.onclick = async () => { await revealCard(extra.card); bd.remove(); };
+  }
+}
+
+// ============================================================
+// EXPOSE TO INLINE HANDLERS
+// ============================================================
+window._tab = (t) => { state.ui.tab = t; render(); };
+window._openCard = (id) => {
+  const c = state.cards.find(x => x.id === id && x.owner_player_id === state.myPlayer.id);
+  if (c) openModal('card', { card: c });
+};
+window._resolveObj = (id, st) => {
+  const o = state.objections.find(x => x.id === id);
+  if (o) resolveObjection(o, st);
+};
+window._nextStage = () => nextStage();
+window._pause = () => togglePause();
+window._verdict = (d) => renderVerdict(d);
+window._askFloor = () => askFloor();
+window._object = () => makeObjection();
+
+// ============================================================
+// BOOT
+// ============================================================
+async function bootFromStorage() {
+  const code = localStorage.getItem('ac_code');
+  if (!code) { render(); return; }
+  const data = await loadRoom(code);
+  if (!data) {
+    localStorage.removeItem('ac_code');
+    localStorage.removeItem('ac_player_id');
+    render();
+    return;
+  }
+  state.room = data.room;
+  state.players = data.players;
+  state.myPlayer = data.me;
+  state.cards = data.cards;
+  state.journal = data.journal;
+  state.objections = data.objections;
+  subscribeRealtime();
+  render();
+}
+
+state.sessionId = getSessionId();
+bootFromStorage();
+</script>
+</body>
+</html>
